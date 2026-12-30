@@ -249,23 +249,31 @@ def _run_shell_check(
 
     """
     # run the shell command and capture its output and return code
-    result = subprocess.run(
-        check.command,
-        shell=True,
-        check=False,
-        timeout=300,
-        stdout=subprocess.PIPE,
-        # redirect STDERR to STDOUT so STDOUT and STDERR can be captured
-        # together as diagnostic
-        stderr=subprocess.STDOUT,
-    )
-    passed = result.returncode == 0
-    # add spaces after each newline to indent all lines of diagnostic
-    raw_diagnostic = (
-        EMPTY
-        if passed
-        else result.stdout.decode().strip().replace(NEWLINE, DIAGNOSTIC_INDENT)
-    )
+    try:
+        result = subprocess.run(
+            check.command,
+            shell=True,
+            check=False,
+            timeout=300,
+            stdout=subprocess.PIPE,
+            # redirect STDERR to STDOUT so STDOUT and STDERR can be captured
+            # together as diagnostic
+            stderr=subprocess.STDOUT,
+        )
+        passed = result.returncode == 0
+        # add spaces after each newline to indent all lines of diagnostic
+        raw_diagnostic = (
+            EMPTY
+            if passed
+            else result.stdout.decode()
+            .strip()
+            .replace(NEWLINE, DIAGNOSTIC_INDENT)
+        )
+    # a command that cannot be started (e.g., one with an embedded NUL byte)
+    # is a failed check, not a reason to crash the whole run
+    except ValueError as error:
+        passed = False
+        raw_diagnostic = f"Could not run the command: {error}"
     limit = (
         check.outputlimit if check.outputlimit is not None else output_limit
     )

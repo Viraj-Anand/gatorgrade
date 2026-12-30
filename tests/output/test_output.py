@@ -782,6 +782,15 @@ def test_run_checks_with_shell_check_command_display(
     assert "exit(1)" in out
 
 
+def test_run_checks_shell_check_with_nul_byte_fails_without_crashing() -> None:
+    """Test that a shell command with a NUL byte is a failed check."""
+    checks: List[Union[ShellCheck, GatorGraderCheck]] = [
+        ShellCheck(description="NUL check", command="echo hi\x00"),
+    ]
+    result = output.run_checks(checks, (None, None, None))  # type: ignore
+    assert result is False
+
+
 def test_run_checks_failed_check_displays_weight() -> None:
     """Test that failed check displays its weight in the failure summary."""
     checks: List[Union[ShellCheck, GatorGraderCheck]] = [
