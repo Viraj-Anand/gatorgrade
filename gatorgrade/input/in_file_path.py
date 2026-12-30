@@ -30,7 +30,12 @@ def parse_yaml_file(file_path: Path) -> List[Any]:
             # after parsing with the yaml module, return a list
             # of all of the contents specified in the file
             data = yaml.load_all(file, Loader=yaml.FullLoader)
-            return list(data)
+            try:
+                return list(data)
+            # PyYAML raises a plain ValueError for an invalid unquoted
+            # timestamp (e.g., 2026-02-30); treat it like malformed YAML
+            except ValueError as error:
+                raise yaml.YAMLError(str(error)) from error
     # some aspect of the file does not exist
     # (i.e., wrong file or wrong directory)
     # and thus parsing with YAML is not possible;

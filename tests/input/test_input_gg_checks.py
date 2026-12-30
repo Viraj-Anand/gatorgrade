@@ -416,6 +416,20 @@ def test_get_due_date_handles_yaml_error(tmp_path: Path) -> None:
     assert "Could not parse" in error
 
 
+def test_get_due_date_reports_invalid_unquoted_yaml_timestamp(
+    tmp_path: Path,
+) -> None:
+    """Test get_due_date returns an error for an invalid unquoted timestamp."""
+    config_file = tmp_path / "gatorgrade.yml"
+    config_file.write_text(
+        "due_date: 2026-02-30\n---\n- description: test\n  command: echo hello\n"
+    )
+    result, error = get_due_date(config_file)
+    assert result is None
+    assert error is not None
+    assert "Could not parse" in error
+
+
 def test_get_due_date_accepts_timezone_aware(tmp_path: Path) -> None:
     """Test get_due_date handles timezone-aware ISO 8601 strings."""
     config_file = tmp_path / "gatorgrade.yml"
