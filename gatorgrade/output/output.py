@@ -558,7 +558,7 @@ def create_markdown_report_file(  # noqa: PLR0912, PLR0915
         for key, value in check.items():
             if key in (STATUS_KEY, DESCRIPTION_KEY, CHECK_KEY):
                 continue
-            if key == OPTIONS_KEY and value:
+            if key == OPTIONS_KEY and value and isinstance(value, dict):
                 markdown_contents += (
                     f"{NEWLINE}{MD_LIST_INDENT}- {MD_OPTIONS_LABEL}"
                 )

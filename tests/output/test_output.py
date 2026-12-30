@@ -451,6 +451,25 @@ def test_create_markdown_report_file_with_failing_checks_and_options() -> None:
     assert "Check failed" in markdown
 
 
+def test_create_markdown_report_file_with_non_mapping_options() -> None:
+    """Test markdown report creation does not crash on non-mapping options."""
+    json_data = {
+        "amount_correct": 0,
+        "percentage_score": 0,
+        "checks": [
+            {
+                "status": False,
+                "description": "Failing check",
+                "options": ["alpha", "beta"],
+                "diagnostic": "Check failed",
+            }
+        ],
+    }
+    markdown = output.create_markdown_report_file(json_data)
+    assert "- [ ] Failing check" in markdown
+    assert "alpha" in markdown
+
+
 def test_create_markdown_report_file_with_failing_check_no_description() -> (
     None
 ):
