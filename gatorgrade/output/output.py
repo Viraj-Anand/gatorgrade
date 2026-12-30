@@ -20,6 +20,7 @@ from rich.progress import (
 )
 from rich.rule import Rule
 
+from gatorgrade.hash import _ensure_json_safe
 from gatorgrade.input.checks import GatorGraderCheck, ShellCheck
 from gatorgrade.output.check_result import CheckResult
 from gatorgrade.report_history import (
@@ -434,7 +435,8 @@ def create_report_json(  # noqa: PLR0913
     # for each check, perform the following steps
     for i in range(len(checkResults)):
         # grab all of the information in it and add it to the checks list
-        results_json = checkResults[i].json_info
+        # convert YAML-native values (e.g., dates) so the report is JSON-safe
+        results_json = _ensure_json_safe(checkResults[i].json_info)
         # confirm that the json_info field of the check result is a dictionary
         # and then add the status, path, and diagnostic information to that dictionary
         if isinstance(results_json, dict):

@@ -371,6 +371,21 @@ def test_create_report_json_with_passing_checks() -> None:
 
 
 @pytest.mark.usefixtures("patch_datetime_now")
+def test_create_report_json_converts_yaml_dates_to_json_safe_values() -> None:
+    """Test that a YAML date in check metadata does not break JSON output."""
+    check_result = CheckResult(
+        passed=True,
+        description="Date check",
+        json_info={
+            "description": "Date check",
+            "command": "echo ok",
+            "when": datetime.date(2026, 1, 1),
+        },
+    )
+    result = output.create_report_json(1, [check_result], 100)
+    assert json.loads(json.dumps(result))["checks"][0]["when"] == "2026-01-01"
+
+
 def test_create_report_json_with_failing_checks() -> None:
     """Test that create_report_json correctly formats failing checks with diagnostics."""
     check_result = CheckResult(
