@@ -893,3 +893,24 @@ def test_has_due_date_field_detects_all_aliases(
     )
     result = has_due_date_field(config_file)
     assert result is True
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "- &d\n  foo:\n    - *d\n",
+        "- description: A check\n  command: echo ok\n  extra: &a\n    - *a\n",
+    ],
+)
+def test_parse_config_returns_error_for_cyclic_yaml_alias(
+    tmp_path: Path, content: str
+) -> None:
+    """Test parse_config reports a cyclic YAML alias instead of raising."""
+    # given a YAML file whose anchor refers back to itself
+    cyclic_yaml = tmp_path / "cyclic.yml"
+    cyclic_yaml.write_text(content)
+    # when parse_config is run
+    checks, error = parse_config(cyclic_yaml)
+    # then checks is empty and error describes the problem
+    assert checks == []
+    assert error is not None

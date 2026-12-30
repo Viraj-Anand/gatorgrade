@@ -485,3 +485,6 @@ def parse_config(
         IsADirectoryError,
     ) as error:
         return [], str(error)
+    except RecursionError:
+        # a cyclic YAML anchor/alias (e.g., "&a [*a]") nests without end
+        return [], f"The file {file} contains a cyclic YAML alias."
