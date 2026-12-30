@@ -137,3 +137,29 @@ def test_resolve_validation_rules_finds_file_alongside_config(
     monkeypatch.chdir(tmp_path)
     result = resolve.resolve_validation_rules(config_file, None)
     assert result == {"cannot_contain": ["x"]}
+
+
+def test_resolve_system_prompt_returns_none_for_invalid_utf8(
+    tmp_path: Path,
+) -> None:
+    """resolve_system_prompt returns None when the file is not valid UTF-8."""
+    config_file = tmp_path / "gatorgrade.yml"
+    config_file.write_text(
+        'system_prompt_file: "prompt.md"\n---\n- description: test\n'
+        '  command: "echo hello"\n'
+    )
+    (tmp_path / "prompt.md").write_bytes(b"\xff\xfe bad prompt bytes\n")
+    assert resolve.resolve_system_prompt(config_file, None) is None
+
+
+def test_resolve_validation_rules_returns_none_for_invalid_utf8(
+    tmp_path: Path,
+) -> None:
+    """resolve_validation_rules returns None when the file is not valid UTF-8."""
+    config_file = tmp_path / "gatorgrade.yml"
+    config_file.write_text(
+        'validation_phrases_file: "rules.json"\n---\n- description: test\n'
+        '  command: "echo hello"\n'
+    )
+    (tmp_path / "rules.json").write_bytes(b"\xff\xfe not utf-8")
+    assert resolve.resolve_validation_rules(config_file, None) is None

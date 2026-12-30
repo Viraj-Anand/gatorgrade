@@ -53,7 +53,7 @@ def resolve_system_prompt(
         if candidate.exists():
             try:
                 return candidate.read_text(encoding="utf-8")
-            except OSError:
+            except (OSError, UnicodeDecodeError):
                 return None
     return None
 
@@ -98,6 +98,6 @@ def resolve_validation_rules(
                 if not isinstance(data, dict):
                     return None
                 return data
-            except (json.JSONDecodeError, OSError):
+            except (json.JSONDecodeError, OSError, UnicodeDecodeError):
                 return None
     return None
