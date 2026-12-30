@@ -148,4 +148,7 @@ class CheckResult:  # pylint: disable=too-few-public-methods
 
         """
         message = self.display_result(show_diagnostic)
+        # a lone surrogate (e.g., from the YAML escape "\ud800") cannot be
+        # encoded as UTF-8 and would crash the console; replace it with "?"
+        message = message.encode("utf-8", errors="replace").decode("utf-8")
         rich.print(message)

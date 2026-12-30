@@ -311,3 +311,20 @@ def test_check_result_passing_hint_not_shown() -> None:
     )
     result = check_result.display_result(show_diagnostic=True)
     assert "This should not appear" not in result
+
+
+def test_check_result_print_survives_lone_surrogate(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Test print() does not crash on a description with a lone surrogate."""
+    # given a check whose description holds a lone surrogate
+    check_result = CheckResult(
+        passed=True,
+        description="\ud800 bad",
+        json_info={"check": "test"},
+    )
+    # when it is printed
+    check_result.print()
+    # then the rest of the description is still shown
+    out, _ = capsys.readouterr()
+    assert "bad" in out
